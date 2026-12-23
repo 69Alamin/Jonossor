@@ -1,0 +1,45 @@
+erDiagram
+    APP_USERS {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR email UK
+        VARCHAR password
+        VARCHAR role
+        DATETIME created_at
+    }
+    ISSUES {
+        BIGINT id PK
+        VARCHAR issue_type
+        VARCHAR title
+        TEXT description
+        VARCHAR status
+        VARCHAR district
+        VARCHAR source_link
+        VARCHAR rejection_reason
+        DATETIME created_at
+        DATETIME updated_at
+        BIGINT submitted_by_id FK
+        DECIMAL estimated_amount_bdt "nullable; corruption subtype"
+        VARCHAR accused_organization "nullable; corruption subtype"
+        VARCHAR crime_type "nullable; crime subtype"
+        VARCHAR police_case_number "nullable; crime subtype"
+        TEXT claim_text "nullable; fake news subtype"
+        VARCHAR spread_platform "nullable; fake news subtype"
+        VARCHAR affected_authority "nullable; public service subtype"
+        INT affected_people_count "nullable; public service subtype"
+    }
+    TIMELINE_ENTRIES {
+        BIGINT id PK
+        BIGINT issue_id FK
+        DATETIME entry_date
+        VARCHAR title
+        TEXT details
+        VARCHAR source_link
+        BIGINT added_by_id FK "nullable for system-only attribution"
+        DATETIME created_at
+        BOOLEAN system_generated
+    }
+
+    APP_USERS ||--o{ ISSUES : submits
+    ISSUES ||--o{ TIMELINE_ENTRIES : contains
+    APP_USERS o|--o{ TIMELINE_ENTRIES : adds

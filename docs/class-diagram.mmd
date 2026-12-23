@@ -1,0 +1,94 @@
+classDiagram
+    class User {
+        -Long id
+        -String name
+        -String email
+        -String password
+        -Role role
+        -LocalDateTime createdAt
+    }
+    class Issue {
+        <<abstract>>
+        -Long id
+        -String title
+        -String description
+        -IssueStatus status
+        -String district
+        -String sourceLink
+        -String rejectionReason
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +getCategoryName()* String
+        +calculateBaseSeverity()* int
+        +getDaysUnresolved() long
+        +isPubliclyVisible() boolean
+    }
+    class CorruptionIssue {
+        -BigDecimal estimatedAmountBdt
+        -String accusedOrganization
+        +calculateBaseSeverity() int
+    }
+    class CrimeIssue {
+        -String crimeType
+        -String policeCaseNumber
+        +calculateBaseSeverity() int
+    }
+    class FakeNewsIssue {
+        -String claimText
+        -String spreadPlatform
+        +calculateBaseSeverity() int
+    }
+    class PublicServiceIssue {
+        -String affectedAuthority
+        -Integer affectedPeopleCount
+        +calculateBaseSeverity() int
+    }
+    class TimelineEntry {
+        -Long id
+        -LocalDateTime entryDate
+        -String title
+        -String details
+        -String sourceLink
+        -LocalDateTime createdAt
+        -boolean systemGenerated
+    }
+    class IssueFactory {
+        +create(IssueRequest) Issue
+        +update(Issue, IssueRequest) void
+    }
+    class AuthService
+    class IssueService
+    class TimelineService
+    class IssueMapper
+    class Role {
+        <<enumeration>>
+        CITIZEN
+        VERIFIER
+        OFFICIAL
+        ADMIN
+    }
+    class IssueStatus {
+        <<enumeration>>
+        PENDING_APPROVAL
+        REJECTED
+        REPORTED
+        UNDER_INVESTIGATION
+        IN_COURT
+        RESOLVED
+        STALLED
+    }
+
+    Issue <|-- CorruptionIssue
+    Issue <|-- CrimeIssue
+    Issue <|-- FakeNewsIssue
+    Issue <|-- PublicServiceIssue
+    User "1" --> "0..*" Issue : submits
+    Issue "1" *-- "0..*" TimelineEntry : timeline
+    User "0..1" --> "0..*" TimelineEntry : adds
+    User --> Role
+    Issue --> IssueStatus
+    IssueFactory ..> Issue
+    AuthService ..> User
+    IssueService ..> IssueFactory
+    IssueService ..> IssueMapper
+    TimelineService ..> TimelineEntry
