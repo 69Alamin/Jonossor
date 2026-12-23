@@ -2,6 +2,7 @@
   "use strict";
   const ui = window.JonoshorUi;
   let pendingIssues = null;
+  let flags = [];
   let stats = null;
   let loadError = null;
   let rejectError = null;
@@ -14,11 +15,41 @@
       const col = ui.element("div", "col-6 col-md-4 col-xl-3");
       const card = ui.element("div", "card surface-card stat-card");
       const body = ui.element("div", "card-body");
-      const keyPrefix = targetId === "status-stats" ? "status." : "type.";
+      const keyPrefix = targetId === "claim-status-stats" ? "claimStatus." : (targetId === "status-stats" ? "status." : "type.");
       body.append(ui.element("div", "small text-secondary", t(keyPrefix + key)), ui.element("div", "stat-number", ui.formatNumber(values[key] || 0)));
       card.append(body);
       col.append(card);
       target.append(col);
+    });
+  }
+
+  function renderFlags() {
+    const target = document.getElementById("admin-flags"); target.replaceChildren();
+    if (!flags.length) { target.append(ui.element("div", "col-12 empty-state p-4", t("admin.emptyFlags"))); return; }
+    flags.forEach(function (flag) {
+      const col = ui.element("div", "col-12 col-xl-6"); const card = ui.element("article", "card surface-card h-100"); const body = ui.element("div", "card-body p-4");
+      const top = ui.element("div", "d-flex flex-wrap justify-content-between gap-2 mb-2");
+      top.append(ui.element("span", "system-tag", t("flagTarget." + flag.targetType)), ui.element("span", "badge text-bg-secondary", t("flagStatus." + flag.status)));
+      body.append(top, ui.element("p", "detail-description", flag.reason));
+      if (flag.reporterName) body.append(ui.element("div", "small text-secondary mb-2", t("admin.flagReporter", { name: flag.reporterName })));
+      if (flag.resolutionNote) body.append(ui.element("p", "small text-secondary", flag.resolutionNote));
+      const targetLink = ui.element("a", "btn btn-sm btn-outline-secondary", t("admin.openFlagged"));
+      targetLink.href = flag.targetType === "CLAIM" ? "claim-details.html?id=" + encodeURIComponent(flag.targetId)
+        : (flag.targetType === "ISSUE" ? "issue-details.html?id=" + encodeURIComponent(flag.targetId)
+          : (flag.relatedClaimId ? "claim-details.html?id=" + encodeURIComponent(flag.relatedClaimId) : "verifier.html"));
+      body.append(targetLink);
+      if (flag.status === "OPEN") {
+        const actions = ui.element("div", "d-flex gap-2 mt-3");
+        [["RESOLVED", "admin.resolveFlag"], ["DISMISSED", "admin.dismissFlag"]].forEach(function (action) {
+          const button = ui.element("button", "btn btn-sm btn-outline-primary", t(action[1])); button.type = "button";
+          button.addEventListener("click", async function () {
+            const note = window.prompt(t("admin.resolutionNote")); if (!note || !note.trim()) return;
+            try { await window.JonoshorApi.request("/api/admin/flags/" + flag.id + "/resolve", { method: "PUT", body: { status: action[0], resolutionNote: note.trim() } }); await loadAdmin(); }
+            catch (requestError) { loadError = requestError; render(); }
+          }); actions.append(button);
+        }); body.append(actions);
+      }
+      card.append(body); col.append(card); target.append(col);
     });
   }
 
@@ -69,8 +100,10 @@
     ui.showAlert("reject-alert", rejectError ? ui.errorText(rejectError) : "", "danger");
     if (stats) {
       renderStats("status-stats", stats.countsByStatus, Object.keys(stats.countsByStatus));
+      renderStats("claim-status-stats", stats.claimCountsByStatus || {}, Object.keys(stats.claimCountsByStatus || {}));
       renderStats("type-stats", stats.countsByType, Object.keys(stats.countsByType));
     }
+    renderFlags();
     const list = document.getElementById("pending-list");
     list.replaceChildren();
     if (!pendingIssues) return;
@@ -85,10 +118,12 @@
       await ui.loadDistricts().catch(function () { return null; });
       const responses = await Promise.all([
         window.JonoshorApi.request("/api/admin/stats"),
-        window.JonoshorApi.request("/api/admin/issues/pending")
+        window.JonoshorApi.request("/api/admin/issues/pending"),
+        window.JonoshorApi.request("/api/admin/flags")
       ]);
       stats = responses[0];
       pendingIssues = responses[1];
+      flags = responses[2];
     } catch (error) { loadError = error; }
     render();
   }

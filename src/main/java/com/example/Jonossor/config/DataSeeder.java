@@ -1,15 +1,25 @@
 package com.example.Jonossor.config;
 
 import com.example.Jonossor.model.CorruptionIssue;
+import com.example.Jonossor.model.Claim;
+import com.example.Jonossor.model.ClaimSource;
 import com.example.Jonossor.model.CrimeIssue;
+import com.example.Jonossor.model.LinkEvidence;
 import com.example.Jonossor.model.FakeNewsIssue;
 import com.example.Jonossor.model.Issue;
 import com.example.Jonossor.model.PublicServiceIssue;
 import com.example.Jonossor.model.TimelineEntry;
 import com.example.Jonossor.model.User;
+import com.example.Jonossor.model.Source;
+import com.example.Jonossor.model.VerificationRecord;
+import com.example.Jonossor.model.enums.ClaimStatus;
 import com.example.Jonossor.model.enums.IssueStatus;
 import com.example.Jonossor.model.enums.Role;
+import com.example.Jonossor.model.enums.SourceType;
+import com.example.Jonossor.model.enums.VerificationLevel;
+import com.example.Jonossor.repository.ClaimRepository;
 import com.example.Jonossor.repository.IssueRepository;
+import com.example.Jonossor.repository.SourceRepository;
 import com.example.Jonossor.repository.TimelineEntryRepository;
 import com.example.Jonossor.repository.UserRepository;
 import java.math.BigDecimal;
@@ -25,31 +35,120 @@ public class DataSeeder implements CommandLineRunner {
     private final IssueRepository issueRepository;
     private final TimelineEntryRepository timelineEntryRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ClaimRepository claimRepository;
+    private final SourceRepository sourceRepository;
 
     public DataSeeder(UserRepository userRepository, IssueRepository issueRepository,
-                      TimelineEntryRepository timelineEntryRepository, PasswordEncoder passwordEncoder) {
+                      TimelineEntryRepository timelineEntryRepository, PasswordEncoder passwordEncoder,
+                      ClaimRepository claimRepository, SourceRepository sourceRepository) {
         this.userRepository = userRepository;
         this.issueRepository = issueRepository;
         this.timelineEntryRepository = timelineEntryRepository;
         this.passwordEncoder = passwordEncoder;
+        this.claimRepository = claimRepository;
+        this.sourceRepository = sourceRepository;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0 || issueRepository.count() > 0 || timelineEntryRepository.count() > 0) return;
+        boolean emptyProject = userRepository.count() == 0 && issueRepository.count() == 0 && timelineEntryRepository.count() == 0;
+        User admin;
+        User verifier;
+        User citizen;
+        if (emptyProject) {
+            admin = seedUser("নমুনা প্রশাসক", "admin@jonoshor.com", "Admin@12345", Role.ADMIN);
+            verifier = seedUser("নমুনা পর্যালোচক", "verifier@jonoshor.com", "Verifier@12345", Role.VERIFIER);
+            citizen = seedUser("নমুনা নাগরিক", "citizen@jonoshor.com", "Citizen@12345", Role.CITIZEN);
+            seedCorruption(citizen, verifier);
+            seedCrime(citizen, verifier);
+            seedFakeNews(citizen, verifier);
+            seedPublicServices(citizen, verifier);
+        } else {
+            admin = userRepository.findFirstByRole(Role.ADMIN).orElseGet(() -> seedUser("নমুনা প্রশাসক", "step2.admin@example.invalid", "Admin@12345", Role.ADMIN));
+            verifier = userRepository.findFirstByRole(Role.VERIFIER).orElseGet(() -> seedUser("নমুনা পর্যালোচক", "step2.verifier@example.invalid", "Verifier@12345", Role.VERIFIER));
+            citizen = userRepository.findFirstByRole(Role.CITIZEN).orElseGet(() -> seedUser("নমুনা নাগরিক", "step2.citizen@example.invalid", "Citizen@12345", Role.CITIZEN));
+        }
+        seedClaims(citizen, verifier);
+    }
 
-        User admin = userRepository.save(new User("নমুনা প্রশাসক", "admin@jonoshor.com",
-                passwordEncoder.encode("Admin@12345"), Role.ADMIN));
-        User verifier = userRepository.save(new User("নমুনা পর্যালোচক", "verifier@jonoshor.com",
-                passwordEncoder.encode("Verifier@12345"), Role.VERIFIER));
-        User citizen = userRepository.save(new User("নমুনা নাগরিক", "citizen@jonoshor.com",
-                passwordEncoder.encode("Citizen@12345"), Role.CITIZEN));
+    private User seedUser(String name, String email, String password, Role role) {
+        return userRepository.save(new User(name, email, passwordEncoder.encode(password), role));
+    }
 
-        seedCorruption(citizen, verifier);
-        seedCrime(citizen, verifier);
-        seedFakeNews(citizen, verifier);
-        seedPublicServices(citizen, verifier);
+    private void seedClaims(User citizen, User verifier) {
+        Source archive = seedSource("কাল্পনিক মেঘবাড়ি তথ্য আর্কাইভ", "https://archive.example.invalid/", SourceType.ORGANIZATION);
+        Source bulletin = seedSource("কাল্পনিক নদীপথ সংবাদ বুলেটিন", "https://bulletin.example.invalid/", SourceType.NEWS);
+        Source registry = seedSource("কাল্পনিক নাগরিক নথি রেজিস্ট্রি", "https://registry.example.invalid/", SourceType.GOVERNMENT);
+        Source lab = seedSource("কাল্পনিক সবুজপাড়া গবেষণা দল", "https://research.example.invalid/", SourceType.ORGANIZATION);
+        seedClaim("কাল্পনিক জলাধারের ধারণক্ষমতা ৪০ শতাংশ বেড়েছে বলে দাবি করা হয়েছে।", ClaimStatus.UNVERIFIED, null,
+                citizen, null, null, "দাবিটি যাচাইয়ের জন্য জমা হয়েছে; এখনো কোনো সিদ্ধান্ত দেওয়া হয়নি।", archive, false);
+        seedClaim("একটি কাল্পনিক পাঠাগারে ১২টি নতুন পাঠকক্ষ খোলা হয়েছে বলে দাবি করা হয়েছে।", ClaimStatus.UNDER_REVIEW, verifier,
+                citizen, null, null, "প্রকাশিত নথি ও নমুনা সংরক্ষণাগারের তথ্য মিলিয়ে দেখা হচ্ছে।", bulletin, false);
+        seedClaim("কাল্পনিক নীলপুকুর প্রকল্পে পরীক্ষামূলক জলমাপ ১৮ একক ছিল বলে দাবি করা হয়েছে।", ClaimStatus.VERIFIED_TRUE, verifier,
+                citizen, VerificationLevel.EXPERT, ClaimStatus.VERIFIED_TRUE, "কাল্পনিক পরীক্ষাগার নথি ও প্রকল্পের নমুনা রেকর্ডে একই ১৮ একক মান দেখা যায়।", lab, true);
+        seedClaim("কাল্পনিক রূপালি বাজারে প্রতিদিন ৯০ হাজার টিকিট বিক্রি হয় বলে দাবি করা হয়েছে।", ClaimStatus.FALSE, verifier,
+                citizen, VerificationLevel.COMMUNITY, ClaimStatus.FALSE, "কাল্পনিক বিক্রয় খাতা ও প্রবেশ গণনার নমুনা মিলিয়ে দাবির সংখ্যাটি সমর্থিত হয়নি।", archive, true);
+        seedClaim("কাল্পনিক চন্দ্রবাগান সেতু সম্পূর্ণ বন্ধ থাকবে বলে প্রচারিত পোস্ট।", ClaimStatus.MISLEADING, verifier,
+                citizen, VerificationLevel.OFFICIAL, ClaimStatus.MISLEADING, "নমুনা নোটিশে কেবল একটি কাল্পনিক লেনের সাময়িক কাজের কথা আছে; পুরো সেতু বন্ধের দাবি বিভ্রান্তিকর।", registry, true);
+        seedClaim("কাল্পনিক বৃষ্টির মানচিত্রে আগামী সপ্তাহে সব জেলায় বন্যা হবে বলে দাবি করা হয়েছে।", ClaimStatus.UNVERIFIED, null,
+                citizen, null, null, "এটি একটি যাচাইবিহীন কাল্পনিক দাবি; প্রকাশিত সিদ্ধান্ত এখনো নেই।", bulletin, false);
+        seedClaim("কাল্পনিক কমলাবাড়ি কেন্দ্রের আবেদন এক দিনে সম্পন্ন হয় বলে দাবি করা হয়েছে।", ClaimStatus.UNDER_REVIEW, verifier,
+                citizen, null, null, "সময়সীমার দাবিটি নমুনা আবেদন রেকর্ডের সঙ্গে পর্যালোচনা করা হচ্ছে।", registry, false);
+        Issue relatedIssue = issueRepository.findAll().stream().filter(Issue::isPubliclyVisible).findFirst().orElse(null);
+        String relatedClaimText = "কাল্পনিক নীলপুকুর প্রকল্পে পরীক্ষামূলক জলমাপ ১৮ একক ছিল বলে দাবি করা হয়েছে।";
+        if (relatedIssue != null) claimRepository.findByText(relatedClaimText).ifPresent(claim -> {
+            if (claim.getIssue() == null) { claim.setIssue(relatedIssue); claimRepository.save(claim); }
+        });
+        seedCorrectedClaim(citizen, verifier, archive, lab);
+    }
+
+    private Source seedSource(String name, String url, SourceType type) {
+        return sourceRepository.findAllByOrderByNameAsc().stream().filter(source -> source.getName().equals(name)).findFirst().orElseGet(() -> {
+            Source source = new Source(); source.setName(name); source.setUrl(url); source.setType(type); source.setReliabilityScore(50);
+            return sourceRepository.save(source);
+        });
+    }
+
+    private void seedClaim(String text, ClaimStatus status, User assigned, User citizen,
+                           VerificationLevel level, ClaimStatus verdict, String explanation,
+                           Source source, boolean evidenceApproved) {
+        if (claimRepository.existsByText(text)) return;
+        Claim claim = new Claim(); claim.setText(text); claim.setStatus(status); claim.setSubmittedBy(citizen);
+        claim.setAssignedVerifier(assigned); claim.setLevel(level);
+        LinkEvidence evidence = new LinkEvidence(); evidence.setUrl("https://evidence.example.invalid/" + Math.abs(text.hashCode()));
+        evidence.setArchiveUrl("https://archive.example.invalid/copies/" + Math.abs(text.hashCode()));
+        evidence.setDescription("কাল্পনিক নমুনা নথি; সফটওয়্যার প্রদর্শনের জন্য তৈরি, বাস্তব কোনো ঘটনার প্রমাণ নয়।");
+        evidence.setUploadedBy(citizen); evidence.setApproved(evidenceApproved); claim.addEvidence(evidence);
+        ClaimSource claimSource = new ClaimSource(); claimSource.setSource(source);
+        claimSource.setNote("কাল্পনিক ডেমো উৎস; বাস্তব প্রকাশনা বা প্রতিষ্ঠানের সঙ্গে সম্পর্কিত নয়।"); claim.addSource(claimSource);
+        if (verdict != null) {
+            VerificationRecord record = new VerificationRecord(); record.setVerdict(verdict); record.setExplanation(explanation);
+            record.setVerifier(assigned); record.setLevel(level); claim.addVerificationRecord(record);
+        }
+        claimRepository.save(claim);
+    }
+
+    private void seedCorrectedClaim(User citizen, User verifier, Source archive, Source lab) {
+        String text = "কাল্পনিক আকাশপথে ২০টি পরীক্ষামূলক যন্ত্র পাঠানো হয়েছিল বলে দাবি করা হয়েছে।";
+        if (claimRepository.existsByText(text)) return;
+        Claim claim = new Claim(); claim.setText(text); claim.setStatus(ClaimStatus.VERIFIED_TRUE);
+        claim.setSubmittedBy(citizen); claim.setAssignedVerifier(verifier); claim.setLevel(VerificationLevel.EXPERT);
+        LinkEvidence evidence = new LinkEvidence(); evidence.setUrl("https://evidence.example.invalid/corrected-claim");
+        evidence.setArchiveUrl("https://archive.example.invalid/corrected-claim");
+        evidence.setDescription("কাল্পনিক নথির সংশোধিত কপি; সফটওয়্যার প্রদর্শনের জন্য তৈরি।");
+        evidence.setUploadedBy(verifier); evidence.setApproved(true); claim.addEvidence(evidence);
+        ClaimSource sourceLink = new ClaimSource(); sourceLink.setSource(lab); sourceLink.setNote("কাল্পনিক গবেষণা নথি"); claim.addSource(sourceLink);
+
+        VerificationRecord previous = new VerificationRecord(); previous.setVerdict(ClaimStatus.FALSE);
+        previous.setExplanation("প্রাথমিক কাল্পনিক নমুনা নথি অসম্পূর্ণ ছিল, তাই প্রথম পর্যালোচনায় দাবিটি সমর্থিত হয়নি।");
+        previous.setVerifier(verifier); previous.setLevel(VerificationLevel.COMMUNITY);
+        previous.setCreatedAt(LocalDateTime.now().minusDays(2)); claim.addVerificationRecord(previous);
+        VerificationRecord correction = new VerificationRecord(); correction.setVerdict(ClaimStatus.VERIFIED_TRUE);
+        correction.setExplanation("পরবর্তীতে সম্পূর্ণ কাল্পনিক নথি পাওয়ায় আগের সিদ্ধান্ত সংশোধন করা হয়েছে; ২০টি যন্ত্রের রেকর্ড নিশ্চিত হয়েছে.");
+        correction.setVerifier(verifier); correction.setLevel(VerificationLevel.EXPERT);
+        correction.setCreatedAt(LocalDateTime.now().minusDays(1)); correction.setSupersedes(previous); claim.addVerificationRecord(correction);
+        claimRepository.save(claim);
     }
 
     private void seedCorruption(User citizen, User verifier) {

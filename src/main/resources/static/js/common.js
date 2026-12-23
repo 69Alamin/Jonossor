@@ -57,10 +57,14 @@
     collapse.id = "main-nav-links";
     const links = element("ul", "navbar-nav ms-auto align-items-lg-center gap-lg-2");
     addNavLink(links, "index.html", "nav.home");
+    addNavLink(links, "claims.html", "nav.claims");
+    addNavLink(links, "sources.html", "nav.sources");
     if (auth && auth.token) {
       links.append(element("li", "nav-item nav-link text-white-50", auth.name || auth.email));
       addNavLink(links, "my-issues.html", "nav.myIssues");
       addNavLink(links, "submit-issue.html", "nav.submit", "nav-submit");
+      if (auth.role === "CITIZEN") addNavLink(links, "submit-claim.html", "nav.submitClaim", "nav-submit");
+      if (auth.role === "VERIFIER" || auth.role === "ADMIN") addNavLink(links, "verifier.html", "nav.verifier");
       if (auth.role === "ADMIN") addNavLink(links, "admin.html", "nav.admin");
       const logoutItem = element("li", "nav-item");
       const logout = element("button", "btn btn-sm btn-outline-light ms-lg-2", t("nav.logout"));

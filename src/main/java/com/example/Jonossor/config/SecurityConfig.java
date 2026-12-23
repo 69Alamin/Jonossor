@@ -59,6 +59,10 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/claims", "/api/claims/*", "/api/sources", "/api/sources/*", "/api/evidence/*/file").permitAll()
+                        .requestMatchers("/api/verifier/**").hasAnyRole("VERIFIER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/sources").hasAnyRole("VERIFIER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/flags").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/issues/my").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/issues", "/api/issues/*", "/api/issues/*/timeline").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/meta/**").permitAll()

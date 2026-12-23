@@ -19,6 +19,9 @@
   let loadError = null;
   let timelineAlert = null;
   let statusAlert = null;
+  let relatedClaims = [];
+  let issueActionError = null;
+  let issueActionNotice = null;
 
   function externalLink(value, labelKey) {
     const href = ui.safeHttpUrl(value);
@@ -76,7 +79,35 @@
       body.append(rejection);
     }
     article.append(body);
+    const auth = window.JonoshorApi.getAuth();
+    if (auth && auth.token) {
+      const actions = ui.element("div", "d-flex flex-wrap gap-2 mt-3");
+      const flag = ui.element("button", "btn btn-outline-danger btn-sm", t("issue.flag")); flag.type = "button";
+      flag.addEventListener("click", async function () {
+        const reason = window.prompt(t("flag.promptIssue")); if (!reason || !reason.trim()) return;
+        try {
+          await window.JonoshorApi.request("/api/flags", { method: "POST", body: { targetType: "ISSUE", targetId: currentIssue.id, reason: reason.trim() } });
+          issueActionError = null; issueActionNotice = "claimDetails.flagged"; renderAll();
+        } catch (error) { issueActionError = error; renderAll(); }
+      });
+      actions.append(flag);
+      body.append(actions);
+    }
     document.getElementById("issue-content").replaceChildren(article);
+  }
+
+  function renderRelatedClaims() {
+    ui.showAlert("issue-claims-alert", issueActionError ? ui.errorText(issueActionError) : (issueActionNotice ? t(issueActionNotice) : ""), issueActionError ? "danger" : "success");
+    const list = document.getElementById("issue-claims-list");
+    list.replaceChildren();
+    if (!relatedClaims.length) { list.append(ui.element("div", "col-12 empty-state p-3", t("issue.noClaims"))); return; }
+    relatedClaims.forEach(function (claim) {
+      const col = ui.element("div", "col-12 col-lg-6"); const card = ui.element("article", "card h-100"); const body = ui.element("div", "card-body");
+      const claimLink = ui.element("a", "h5 issue-card-title", claim.text); claimLink.href = "claim-details.html?id=" + encodeURIComponent(claim.id);
+      const statusClasses = { UNVERIFIED: "claim-status-unverified", UNDER_REVIEW: "claim-status-review", VERIFIED_TRUE: "claim-status-true", FALSE: "claim-status-false", MISLEADING: "claim-status-misleading" };
+      body.append(ui.element("span", "status-badge " + (statusClasses[claim.status] || "claim-status-unverified"), t("claimStatus." + claim.status)), claimLink);
+      card.append(body); col.append(card); list.append(col);
+    });
   }
 
   function systemText(entry) {
@@ -163,6 +194,7 @@
     if (currentIssue) renderIssue(currentIssue);
     renderTimeline(currentTimeline);
     configureRoleActions();
+    renderRelatedClaims();
   }
 
   async function loadData() {
@@ -174,8 +206,10 @@
     try {
       const issue = await window.JonoshorApi.request("/api/issues/" + encodeURIComponent(issueId));
       const timeline = await window.JonoshorApi.request("/api/issues/" + encodeURIComponent(issueId) + "/timeline");
+      const claims = await window.JonoshorApi.request("/api/claims?issueId=" + encodeURIComponent(issueId) + "&page=0&size=20");
       currentIssue = issue;
       currentTimeline = timeline;
+      relatedClaims = claims.content || [];
       loadError = null;
       // The issue remains readable if optional district labels are temporarily unavailable.
       await ui.loadDistricts().catch(function () { return null; });

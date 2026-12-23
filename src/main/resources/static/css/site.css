@@ -38,6 +38,12 @@ a:hover { color: #075b58; }
 .status-court { background: #eadcff; color: #56259a; }
 .status-resolved { background: #d9f2df; color: #17612d; }
 .status-stalled { background: #f8d7da; color: #842029; }
+.claim-status-unverified { background: #e5e7eb; color: #374151; }
+.claim-status-review { background: #ffdfc2; color: #803d00; }
+.claim-status-true { background: #d9f2df; color: #17612d; }
+.claim-status-false { background: #f8d7da; color: #842029; }
+.claim-status-misleading { background: #fff1bf; color: #684c00; }
+.claim-card-text { white-space: pre-wrap; line-height: 1.7; }
 .detail-header { border-left: 5px solid var(--teal); }
 .detail-description { white-space: pre-wrap; line-height: 1.8; }
 .timeline-list { list-style: none; position: relative; padding-left: 1.6rem; }

@@ -14,7 +14,7 @@
     const config = Object.assign({ method: "GET", headers: {} }, options || {});
     const auth = getAuth();
     if (auth && auth.token) config.headers.Authorization = "Bearer " + auth.token;
-    if (config.body && typeof config.body !== "string") {
+    if (config.body && typeof config.body !== "string" && !(config.body instanceof FormData)) {
       config.headers["Content-Type"] = "application/json";
       config.body = JSON.stringify(config.body);
     }

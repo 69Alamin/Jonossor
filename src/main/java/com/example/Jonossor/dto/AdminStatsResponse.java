@@ -5,6 +5,7 @@ import java.util.Map;
 public class AdminStatsResponse {
     private Map<String, Long> countsByStatus;
     private Map<String, Long> countsByType;
+    private Map<String, Long> claimCountsByStatus;
 
     public AdminStatsResponse() { }
     public AdminStatsResponse(Map<String, Long> countsByStatus, Map<String, Long> countsByType) {
@@ -14,4 +15,6 @@ public class AdminStatsResponse {
     public void setCountsByStatus(Map<String, Long> countsByStatus) { this.countsByStatus = countsByStatus; }
     public Map<String, Long> getCountsByType() { return countsByType; }
     public void setCountsByType(Map<String, Long> countsByType) { this.countsByType = countsByType; }
+    public Map<String, Long> getClaimCountsByStatus() { return claimCountsByStatus; }
+    public void setClaimCountsByStatus(Map<String, Long> claimCountsByStatus) { this.claimCountsByStatus = claimCountsByStatus; }
 }

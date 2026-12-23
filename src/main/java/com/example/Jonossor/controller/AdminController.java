@@ -5,6 +5,7 @@ import com.example.Jonossor.dto.IssueResponse;
 import com.example.Jonossor.dto.RejectIssueRequest;
 import com.example.Jonossor.dto.StatusUpdateRequest;
 import com.example.Jonossor.service.IssueService;
+import com.example.Jonossor.service.ClaimService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,8 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin")
 public class AdminController {
     private final IssueService issueService;
+    private final ClaimService claimService;
 
-    public AdminController(IssueService issueService) { this.issueService = issueService; }
+    public AdminController(IssueService issueService, ClaimService claimService) { this.issueService = issueService; this.claimService = claimService; }
 
     @GetMapping("/issues/pending")
     public List<IssueResponse> pendingIssues() { return issueService.pendingIssues(); }
@@ -44,5 +46,9 @@ public class AdminController {
     }
 
     @GetMapping("/stats")
-    public AdminStatsResponse stats() { return issueService.stats(); }
+    public AdminStatsResponse stats() {
+        AdminStatsResponse stats = issueService.stats();
+        stats.setClaimCountsByStatus(claimService.countByStatus());
+        return stats;
+    }
 }
