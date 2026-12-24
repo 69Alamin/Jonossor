@@ -1,51 +1,248 @@
 # জনস্বর (JONOSHOR)
 
-জনস্বর Bangladesh public-interest issues-এর একটি দীর্ঘমেয়াদি নথি। নাগরিকরা ইস্যু জমা দেন; প্রশাসক অনুমোদন করলে সেটি প্রকাশিত হয়; অনুমোদিত ইস্যুর অবস্থা ও টাইমলাইন পরে হালনাগাদ করা যায়। এই প্রকল্পের demo records সব কাল্পনিক।
+Jonoshor is a platform for documenting public-interest issues in Bangladesh. Citizens can submit issues, administrators can approve or reject them, and authorized users can update their status and timelines. The application supports Bangla and English. All seeded demo records are fictional.
 
-## প্রযুক্তি
+## Tech stack
 
-- Java 25, Spring Boot 4.2.0, Maven
-- Spring MVC, Spring Data JPA, Spring Security 7, Jakarta Validation
-- MySQL, BCrypt, stateless JWT (JJWT 0.12.x)
-- Static HTML/CSS/vanilla JavaScript with Bootstrap 5 CDN
+- Backend: Java 25, Spring Boot 4.2.0, Spring MVC, Spring Data JPA, Spring Security, Maven
+- Frontend: React 19, JavaScript (.js and .jsx), Vite, React Router, React Bootstrap, i18next
+- Database: MySQL
+- Authentication: JWT and BCrypt
 
-ইন্টারফেসে বাংলা ও ইংরেজি বেছে নেওয়া যায়। ভাষা বদলালে user-submitted title, description, timeline text ও নাম মূল ভাষাতেই থাকে।
+## Run locally on Linux
 
-## চালু করা
+No IntelliJ IDEA or global Maven installation is required. The following instructions use Bash on Ubuntu.
 
-প্রকল্পটি IntelliJ IDEA-তে খুলুন এবং IntelliJ-এর bundled Maven ব্যবহার করুন। `mvnw` ব্যবহার করার দরকার নেই।
+### 1. Prerequisites
 
-1. MySQL চালু করে database তৈরি করুন:
+Install or have available:
 
-   ```sql
-   CREATE DATABASE jonoshor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
+- JDK 25 (including `javac`)
+- Node.js 24 and npm
+- MySQL Server
+- Git, if cloning the repository
 
-2. প্রয়োজনে environment variables দিন। ডিফল্ট হলো `DB_USERNAME=root`, `DB_PASSWORD=changeme`; JWT secret অবশ্যই কমপক্ষে 32 UTF-8 byte হতে হবে।
+Verify the installed tools:
 
-   ```text
-   DB_USERNAME=root
-   DB_PASSWORD=changeme
-   JWT_SECRET=replace-this-with-a-secret-of-at-least-32-bytes
-   ```
+```bash
+java -version
+javac -version
+node -v
+npm -v
+mysql --version
+```
 
-3. IntelliJ Maven tool window-তে `compile` চালান, তারপর `spring-boot:run` goal চালান। সফল startup-এর পর খুলুন `http://localhost:8080`। Hibernate `ddl-auto=update` দিয়ে schema তৈরি/আপডেট করে।
+If MySQL is not installed, run:
 
-4. Unit test চালাতে Maven tool window-তে `test` goal চালান।
+```bash
+sudo apt update
+sudo apt install mysql-server
+sudo systemctl enable --now mysql
+```
 
-Application configuration: `src/main/resources/application.properties`। Database URL-এ `useSSL=false`, `serverTimezone=Asia/Dhaka`, এবং `characterEncoding=utf8` আছে।
+### 2. Get the project
 
-## কাল্পনিক ডেমো অ্যাকাউন্ট
+If you already have the repository, skip cloning and open its root directory (the directory containing `pom.xml` and `mvnw`).
 
-Seeder কেবল user, issue, এবং timeline table-গুলো একসঙ্গে খালি থাকলে demo data যোগ করে। Password database-এ BCrypt hash হিসেবে রাখা হয়।
+```bash
+git clone -b updates https://github.com/69Alamin/Jonossor.git
+cd Jonossor
+```
 
-| ইমেইল | পাসওয়ার্ড | ভূমিকা |
+The React frontend must be present in the `frontend/` directory.
+
+### 3. Set up MySQL (first run only)
+
+Ensure MySQL is running:
+
+```bash
+sudo systemctl start mysql
+sudo mysql
+```
+
+In the MySQL prompt, create the database and a dedicated local development user. Replace `your-local-password` with your own password.
+
+```sql
+CREATE DATABASE IF NOT EXISTS jonoshor
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'jonoshor'@'localhost' IDENTIFIED BY 'your-local-password';
+GRANT ALL PRIVILEGES ON jonoshor.* TO 'jonoshor'@'localhost';
+EXIT;
+```
+
+If you already created a database and user, reuse them instead of running these statements again.
+
+No SQL dump is required. Spring Boot uses Hibernate to create or update the tables automatically. When the user, issue and timeline tables are all empty, the application seeds demo accounts and fictional issues.
+
+MySQL stores the database in its configured data directory (normally `/var/lib/mysql` on Ubuntu), not inside the repository. Maven and npm dependencies, however, will be installed inside the repository as shown below.
+
+### 4. Start the Spring Boot backend
+
+Open a terminal in the project root.
+
+Set Java and configure the Maven wrapper to keep its downloads inside the repository:
+
+```bash
+export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_USER_HOME="$PWD/.maven-cache"
+
+chmod +x mvnw
+./mvnw -version
+```
+
+Configure the database connection for this terminal. Use the password you chose in step 3:
+
+```bash
+export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/jonoshor'
+export SPRING_DATASOURCE_USERNAME='jonoshor'
+read -rsp 'MySQL password: ' SPRING_DATASOURCE_PASSWORD
+echo
+export SPRING_DATASOURCE_PASSWORD
+```
+
+For development, optionally set a personal JWT secret of at least 32 bytes. Use the same secret across restarts if existing login tokens need to remain valid. The application already has a development-only default; set a strong secret before deployment.
+
+```bash
+export JWT_SECRET="$(openssl rand -hex 32)"
+```
+
+Start the backend:
+
+```bash
+./mvnw -Dmaven.repo.local="$PWD/.maven-cache/repository" spring-boot:run
+```
+
+The first run downloads Maven and Java dependencies and may take several minutes. Hibernate SQL logs are normal. Once Spring Boot reports that the application has started, leave this terminal running.
+
+Backend URL: **http://localhost:8080**
+
+Test the public API from another terminal:
+
+```bash
+curl -i http://localhost:8080/api/issues
+```
+
+A successful response has HTTP status 200. Stop the backend with Ctrl+C.
+
+Database configuration is in `src/main/resources/application.properties`. The environment variables above override the datasource settings without editing any Java or configuration files. They must be set again when opening a new backend terminal.
+
+### 5. Start the React frontend
+
+Keep the backend running. Open a second terminal in the project root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open **http://localhost:5173** (or the local URL printed by Vite).
+
+npm installs the frontend dependencies in `frontend/node_modules/`. Vite forwards requests beginning with `/api` to the Spring Boot backend at `http://localhost:8080`.
+
+Use this frontend URL during React development. Changes to JavaScript, JSX and CSS are reflected automatically. Stop Vite with Ctrl+C.
+
+## Demo accounts
+
+These accounts are created automatically when the relevant database tables are all empty. Passwords are stored as BCrypt hashes.
+
+| Role | Email | Password |
 | --- | --- | --- |
-| `admin@jonoshor.com` | `Admin@12345` | ADMIN |
-| `verifier@jonoshor.com` | `Verifier@12345` | VERIFIER |
-| `citizen@jonoshor.com` | `Citizen@12345` | CITIZEN |
+| Admin | admin@jonoshor.com | `Admin@12345` |
+| Verifier | verifier@jonoshor.com | `Verifier@12345` |
+| Citizen | citizen@jonoshor.com | `Citizen@12345` |
 
-ডেমো issue ও organization নাম কাল্পনিক; demo source link `example.invalid` domain ব্যবহার করে।
+Demo credentials are for local development only.
+
+## Build the frontend for Spring Boot
+
+To serve the new React frontend and API together from port 8080:
+
+```bash
+cd frontend
+npm ci
+npm run integrate
+```
+
+This builds the React application and copies its output into `src/main/resources/static/`. Restart the backend using step 4, then open http://localhost:8080. A separate Vite server is not needed for this built version.
+
+Use `npm run build` if you only want to build the frontend into `frontend/dist/`.
+
+## Run tests
+
+Backend tests (from the project root, after setting the Java and Maven environment variables):
+
+```bash
+./mvnw -Dmaven.repo.local="$PWD/.maven-cache/repository" test
+```
+
+Frontend unit tests:
+
+```bash
+cd frontend
+npm ci
+npm run test:unit
+```
+
+Frontend browser tests:
+
+```bash
+npm run build
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" npx playwright install chromium
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" npm test
+```
+
+These browser tests use mocked API responses. Playwright may require additional system libraries on Linux.
+
+## Troubleshooting
+
+- **JAVA_HOME is not defined correctly:** repeat the Java environment setup in step 4 and check `./mvnw -version`.
+- **Unknown database 'jonoshor':** create the MySQL schema in step 3.
+- **Access denied for user:** check the username, password and MySQL privileges.
+- **Cannot connect to MySQL:** run `sudo systemctl status mysql`.
+- **Hibernate INSERT/SELECT logs appear and the terminal does not exit:** this is normal after successful startup. Spring Boot is a running server.
+- **Frontend cannot load data:** verify that Spring Boot is running on port 8080 and open the Vite URL printed by npm.
+
+## Project structure
+
+```text
+Jonossor/
+├── frontend/                     # React frontend, components, pages and tests
+│   ├── src/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── src/
+│   ├── main/
+│   │   ├── java/                 # Spring Boot backend
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       └── static/           # Frontend served by Spring Boot
+│   └── test/                     # Backend tests
+├── docs/                         # Project diagrams
+├── .mvn/                         # Maven wrapper configuration
+├── mvnw
+├── pom.xml
+└── README.md
+```
+
+The original Spring Boot backend, database model, and REST API are unchanged.
+
+Do not commit local dependencies, build caches, credentials or test artifacts. Add the following to `.gitignore` if not already present:
+
+```gitignore
+.maven-cache/
+frontend/node_modules/
+frontend/dist/
+frontend/.playwright-browsers/
+frontend/test-results/
+frontend/playwright-report/
+target/
+.env
+.env.local
+```
 
 ## API
 
@@ -89,7 +286,3 @@ Seeder কেবল user, issue, এবং timeline table-গুলো একস
 9. `javascript:`-এর মতো link এবং HTML-সদৃশ user text দিয়ে দেখুন যে link গ্রহণ/রেন্ডার নিরাপদ থাকে এবং user text markup হিসেবে কার্যকর হয় না.
 
 Issue category edit করা হয় না: JPA SINGLE_TABLE entity-র discriminator subclass স্থির থাকে, তাই অন্য type-এ পরিবর্তন `400` দেয়।
-
-## Project layout
-
-Java source `src/main/java/com/example/Jonossor/`-এ `config`, `security`, `controller`, `service`, `repository`, `model`, `factory`, `dto`, `mapper`, এবং `exception` package-এ সাজানো। Frontend `src/main/resources/static/`-এ। Diagrams `docs/`-এ।
