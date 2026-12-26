@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="bn" class="i18n-pending">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="verifier.pageTitle">যাচাই ডেস্ক — জনস্বর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="css/site.css" rel="stylesheet">
+  <script defer src="js/i18n.js"></script><script defer src="js/api.js"></script><script defer src="js/common.js"></script><script defer src="js/verifier.js"></script>
+</head>
+<body><nav id="app-nav" class="navbar navbar-expand-lg navbar-dark site-nav"></nav>
+<main class="container py-4 py-lg-5"><section class="hero-panel p-4 p-lg-5 mb-4"><span class="eyebrow" data-i18n="verifier.eyebrow">যাচাইকারী কাজের তালিকা</span><h1 class="display-5 fw-bold mt-2" data-i18n="verifier.title">দাবি পর্যালোচনা</h1></section>
+  <div id="verifier-alert" class="mb-3" aria-live="polite"></div>
+  <div class="d-flex flex-wrap gap-2 mb-3"><button id="view-open" class="btn btn-primary" type="button" data-i18n="verifier.open">খোলা কিউ</button><button id="view-mine" class="btn btn-outline-primary" type="button" data-i18n="verifier.mine">আমার দায়িত্ব</button></div>
+  <div id="verifier-claim-list" class="row g-3"></div>
+  <section id="review-panel" class="d-none mt-4">
+    <div id="review-claim"></div>
+    <div class="card surface-card mt-3"><div class="card-body p-4"><div class="d-flex flex-wrap gap-2 mb-3"><button id="release-claim" class="btn btn-outline-secondary" type="button" data-i18n="verifier.release">কিউতে ছেড়ে দিন</button><button id="reopen-claim" class="btn btn-outline-warning d-none" type="button" data-i18n="verifier.reopen">সংশোধনের জন্য আবার খুলুন</button></div>
+      <h2 class="h3" data-i18n="verifier.evidenceTitle">প্রমাণ ব্যবস্থাপনা</h2><div id="review-evidence" class="row g-3 mb-4"></div>
+      <div class="row g-3 border-top pt-4">
+        <div class="col-lg-6"><h3 class="h5 mb-3" data-i18n="verifier.uploadFile">ফাইল আপলোড করুন</h3><form id="evidence-file-form" novalidate>
+          <div class="mb-2"><label class="form-label" for="evidence-file-description" data-i18n="verifier.evidenceDescription">প্রমাণের বিবরণ</label><input class="form-control" id="evidence-file-description" maxlength="2000" required></div>
+          <div class="mb-3"><label class="form-label" for="evidence-file" data-i18n="verifier.file">ছবি বা PDF ফাইল</label><input class="form-control" id="evidence-file" type="file" accept=".jpg,.jpeg,.png,.pdf" required></div>
+          <button class="btn btn-outline-primary" type="submit" data-i18n="verifier.uploadFile">ফাইল আপলোড করুন</button>
+        </form></div>
+        <div class="col-lg-6"><h3 class="h5 mb-3" data-i18n="verifier.link">প্রমাণের লিংক</h3><form id="evidence-link-form" novalidate>
+          <div class="mb-2"><label class="form-label" for="evidence-link-description" data-i18n="verifier.evidenceDescription">প্রমাণের বিবরণ</label><input class="form-control" id="evidence-link-description" maxlength="2000" required></div>
+          <div class="mb-2"><label class="form-label" for="evidence-link-url" data-i18n="verifier.link">প্রমাণের লিংক</label><input class="form-control" id="evidence-link-url" type="url" maxlength="2048" required></div>
+          <div class="mb-3"><label class="form-label" for="evidence-archive-url" data-i18n="verifier.archiveUrl">আর্কাইভ লিংক (ঐচ্ছিক)</label><input class="form-control" id="evidence-archive-url" type="url" maxlength="2048"></div>
+          <button class="btn btn-outline-primary" type="submit" data-i18n="verifier.addLink">লিংক যোগ করুন</button>
+        </form></div>
+      </div>
+    </div></div>
+    <section class="card surface-card mt-3"><div class="card-body p-4"><h2 class="h3" data-i18n="verifier.reviewTitle">যাচাই ফর্ম</h2><form id="verdict-form" class="row g-3 mt-1" novalidate>
+      <div class="col-md-4"><label class="form-label" for="verdict" data-i18n="verifier.verdict">যাচাইয়ের সিদ্ধান্ত</label><select class="form-select" id="verdict" required><option value="VERIFIED_TRUE" data-i18n="claimStatus.VERIFIED_TRUE">সত্য বলে যাচাইকৃত</option><option value="FALSE" data-i18n="claimStatus.FALSE">মিথ্যা বলে যাচাইকৃত</option><option value="MISLEADING" data-i18n="claimStatus.MISLEADING">বিভ্রান্তিকর</option></select></div>
+      <div class="col-md-4"><label class="form-label" for="verification-level" data-i18n="verifier.level">যাচাইয়ের স্তর</label><select class="form-select" id="verification-level" required><option value="COMMUNITY" data-i18n="verificationLevel.COMMUNITY">সম্প্রদায় পর্যায়</option><option value="EXPERT" data-i18n="verificationLevel.EXPERT">বিশেষজ্ঞ পর্যায়</option><option value="OFFICIAL" data-i18n="verificationLevel.OFFICIAL">আনুষ্ঠানিক পর্যায়</option></select></div>
+      <div class="col-12"><label class="form-label" for="verdict-explanation" data-i18n="verifier.explanation">ব্যাখ্যা</label><textarea class="form-control" id="verdict-explanation" rows="5" minlength="50" maxlength="10000" required></textarea><div class="field-help mt-1" data-i18n="verifier.explanationHelp">কমপক্ষে ৫০ অক্ষরে প্রমাণ ও যুক্তি লিখুন।</div></div>
+      <div class="col-12"><div class="form-label" data-i18n="verifier.sources">যুক্ত তথ্যসূত্র</div><div class="field-help mb-2" data-i18n="verifier.sourceHelp">অন্তত একটি অনুমোদিত প্রমাণ বা তথ্যসূত্র থাকতে হবে।</div><div id="source-picker" class="row g-2"></div></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit" data-i18n="verifier.issueVerdict">সিদ্ধান্ত প্রকাশ করুন</button></div>
+    </form></div></section>
+  </section>
+</main></body></html>
