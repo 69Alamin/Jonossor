@@ -1,53 +1,14 @@
 <!doctype html>
-<html lang="bn" class="i18n-pending">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="home.pageTitle">জনস্বর — জনস্বার্থের বিষয়সমূহ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="css/site.css" rel="stylesheet">
-  <script defer src="js/i18n.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script defer src="js/api.js"></script>
-  <script defer src="js/common.js"></script>
-  <script defer src="js/home.js"></script>
-</head>
-<body>
-  <nav id="app-nav" class="navbar navbar-expand-lg navbar-dark site-nav"></nav>
-  <main class="container py-4 py-lg-5">
-    <section class="hero-panel p-4 p-lg-5 mb-4">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-          <span class="eyebrow" data-i18n="home.eyebrow">জনস্বার্থে তথ্য, সময়রেখায়</span>
-          <h1 class="display-5 fw-bold mt-2" data-i18n="home.title">গুরুত্বপূর্ণ বিষয়গুলো মনে রাখুন</h1>
-          <p class="lead mb-0" data-i18n="home.intro">জনজীবনের বিষয় জমা দিন, অগ্রগতি অনুসরণ করুন এবং সময়ের সঙ্গে কী ঘটেছে তা দেখুন।</p>
-        </div>
-        <div class="col-lg-4 text-lg-end"><a class="btn btn-light btn-lg" href="submit-issue.html" data-i18n="home.submit">একটি ইস্যু জমা দিন</a></div>
-      </div>
-    </section>
-
-    <section class="card surface-card mb-4" aria-labelledby="search-heading">
-      <div class="card-body p-3 p-lg-4">
-        <h2 id="search-heading" class="h4 mb-3" data-i18n="home.searchTitle">ইস্যু খুঁজুন</h2>
-        <form id="search-form" class="row g-3">
-          <div class="col-12 col-lg-4"><label class="form-label" for="keyword" data-i18n="home.keyword">শব্দ দিয়ে খুঁজুন</label><input class="form-control" id="keyword" name="keyword" placeholder="শিরোনাম বা বিবরণ" data-i18n-placeholder="home.keywordPlaceholder"></div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="district" data-i18n="home.district">জেলা</label><select class="form-select" id="district" name="district"><option value="" data-i18n="home.allDistricts">সব জেলা</option></select></div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="status" data-i18n="filter.status">অবস্থা</label><select class="form-select" id="status" name="status"><option value="" data-i18n="filter.allStatuses">সব অবস্থা</option><option value="REPORTED" data-i18n="status.REPORTED">প্রকাশিত</option><option value="UNDER_INVESTIGATION" data-i18n="status.UNDER_INVESTIGATION">তদন্ত চলছে</option><option value="IN_COURT" data-i18n="status.IN_COURT">আদালতে</option><option value="RESOLVED" data-i18n="status.RESOLVED">সমাধান হয়েছে</option><option value="STALLED" data-i18n="status.STALLED">স্থগিত</option></select></div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="type" data-i18n="filter.type">ধরন</label><select class="form-select" id="type" name="type"><option value="" data-i18n="filter.allTypes">সব ধরন</option></select></div>
-          <div class="col-6 col-lg-2"><label class="form-label" for="sort" data-i18n="filter.sort">সাজান</label><select class="form-select" id="sort" name="sort"><option value="newest" data-i18n="filter.newest">নতুন আগে</option><option value="oldest" data-i18n="filter.oldest">পুরোনো আগে</option><option value="longestUnresolved" data-i18n="filter.longestUnresolved">দীর্ঘদিন অমীমাংসিত</option></select></div>
-          <div class="col-12"><button class="btn btn-primary" type="submit" data-i18n="btn.search">খুঁজুন</button><button class="btn btn-outline-secondary ms-2" id="clear-search" type="button" data-i18n="btn.clear">পরিষ্কার</button></div>
-        </form>
-      </div>
-    </section>
-
-    <div id="home-alert" class="mb-3" aria-live="polite"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h3 mb-0" data-i18n="home.resultsTitle">চলমান জনস্বার্থের ইস্যু</h2><span id="result-count" class="text-secondary small"></span></div>
-    <div id="issue-list" class="row g-3" aria-live="polite"></div>
-    <nav class="mt-4" aria-label="ইস্যু পৃষ্ঠা" data-i18n-aria-label="home.pagination"><ul id="pagination" class="pagination justify-content-center"></ul></nav>
-  </main>
-  <footer class="site-footer py-4"><div class="container small" data-i18n="home.footer">জনস্বর — জনস্বার্থের বিষয়গুলোর দীর্ঘমেয়াদি নথি</div></footer>
-</body>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/images/jonoshor-icon.svg" />
+    <title>JONOSHOR · জনস্বর</title>
+    <script type="module" crossorigin src="/js/index-D34KkF-o.js"></script>
+    <link rel="stylesheet" crossorigin href="/js/index-BbyLLXzD.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

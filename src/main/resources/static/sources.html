@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="bn" class="i18n-pending">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="sources.pageTitle">তথ্যসূত্র — জনস্বর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="css/site.css" rel="stylesheet">
+  <script defer src="js/i18n.js"></script><script defer src="js/api.js"></script><script defer src="js/common.js"></script><script defer src="js/sources.js"></script>
+</head>
+<body><nav id="app-nav" class="navbar navbar-expand-lg navbar-dark site-nav"></nav>
+<main class="container py-4 py-lg-5"><section class="hero-panel p-4 p-lg-5 mb-4"><span class="eyebrow" data-i18n="sources.eyebrow">উৎস তালিকা</span><h1 class="display-5 fw-bold mt-2" data-i18n="sources.title">তথ্যসূত্র</h1><p class="lead mb-0" data-i18n="sources.intro">দাবি যাচাইয়ে ব্যবহৃত তথ্যসূত্র ও তাদের বর্তমান নির্ভরযোগ্যতার স্কোর দেখুন।</p></section>
+  <div id="sources-alert" class="mb-3" aria-live="polite"></div><div id="source-list" class="row g-3"></div>
+  <section id="source-form-section" class="card surface-card mt-4 d-none"><div class="card-body p-4"><h2 class="h4 mb-3" data-i18n="sources.addTitle">নতুন তথ্যসূত্র যোগ করুন</h2><form id="source-form" class="row g-3" novalidate>
+    <div class="col-md-4"><label class="form-label" for="source-name" data-i18n="sources.name">উৎসের নাম</label><input class="form-control" id="source-name" maxlength="200" required></div>
+    <div class="col-md-4"><label class="form-label" for="source-url" data-i18n="sources.url">উৎসের লিংক</label><input class="form-control" id="source-url" type="url" maxlength="2048" required></div>
+    <div class="col-md-2"><label class="form-label" for="source-type" data-i18n="sources.type">উৎসের ধরন</label><select class="form-select" id="source-type" required><option value="NEWS" data-i18n="sourceType.NEWS">সংবাদমাধ্যম</option><option value="GOVERNMENT" data-i18n="sourceType.GOVERNMENT">সরকারি উৎস</option><option value="ORGANIZATION" data-i18n="sourceType.ORGANIZATION">প্রতিষ্ঠান</option><option value="PERSON" data-i18n="sourceType.PERSON">ব্যক্তি</option><option value="OTHER" data-i18n="sourceType.OTHER">অন্যান্য</option></select></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit" data-i18n="sources.add">তথ্যসূত্র যোগ করুন</button></div>
+  </form></div></section>
+</main></body></html>

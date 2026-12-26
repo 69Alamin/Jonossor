@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="bn" class="i18n-pending">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="claimDetails.pageTitle">দাবির বিস্তারিত — জনস্বর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="css/site.css" rel="stylesheet">
+  <script defer src="js/i18n.js"></script><script defer src="js/api.js"></script><script defer src="js/common.js"></script><script defer src="js/claim-details.js"></script>
+</head>
+<body><nav id="app-nav" class="navbar navbar-expand-lg navbar-dark site-nav"></nav>
+<main class="container py-4 py-lg-5"><div id="claim-details-alert" class="mb-3" aria-live="polite"></div>
+  <a href="claims.html" class="text-decoration-none" data-i18n="claimDetails.back">← সব দাবি</a>
+  <article id="claim-content" class="mt-3"></article>
+  <div class="alert alert-info mt-3" data-i18n="claimDetails.allegationNote">এই পৃষ্ঠায় দাবি, তার প্রমাণ ও যাচাইয়ের ইতিহাস দেখানো হয়। যাচাই না হওয়া পর্যন্ত দাবিটি অভিযোগ হিসেবেই বিবেচ্য।</div>
+  <section class="card surface-card mt-4"><div class="card-body p-4"><h2 class="h3" data-i18n="claimDetails.evidence">প্রকাশ্য প্রমাণ</h2><div id="claim-evidence" class="row g-3 mt-1"></div></div></section>
+  <section class="card surface-card mt-4"><div class="card-body p-4"><h2 class="h3" data-i18n="claimDetails.sources">তথ্যসূত্র ও নির্ভরযোগ্যতা</h2><div id="claim-sources" class="row g-3 mt-1"></div></div></section>
+  <section class="card surface-card mt-4"><div class="card-body p-4"><h2 class="h3" data-i18n="claimDetails.history">সংশোধন ও যাচাইয়ের ইতিহাস</h2><ol id="claim-history" class="timeline-list mt-4 mb-0"></ol></div></section>
+</main></body></html>
